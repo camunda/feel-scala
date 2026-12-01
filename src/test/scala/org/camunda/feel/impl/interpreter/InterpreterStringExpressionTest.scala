@@ -137,4 +137,17 @@ class InterpreterStringExpressionTest
     }
   }
 
+  it should "contains multiple escape sequences" in {
+    evaluateExpression(""" "a\tb\nc\rd" """) should returnResult("a\tb\nc\rd")
+    evaluateExpression(""" "say \"hi\"\n" """) should returnResult("say \"hi\"\n")
+  }
+
+  it should "keep an escaped backslash in front of an escape character" in {
+    evaluateExpression(""" "a\\nb" """) should returnResult("a\\nb")
+  }
+
+  it should "be unchanged if it contains no backslash" in {
+    evaluateExpression(""" "a.b*c+d?(e)[f]{g}^$|" """) should returnResult("a.b*c+d?(e)[f]{g}^$|")
+  }
+
 }
