@@ -111,6 +111,7 @@ import org.camunda.feel.{
   stringToYearMonthDuration
 }
 
+import java.util.regex.Pattern
 import scala.util.Try
 
 /** The parser is written following the FEEL grammar definition in the DMN specification.
@@ -694,16 +695,27 @@ object FeelParser {
     }.getOrElse(ConstNull)
   }
 
+  // The escape sequences are replaced in this order. The patterns are compiled once because
+  // String.replaceAll() would compile each regex again for every parsed string literal.
+  private val escapeSequences: Seq[(Pattern, String)] = Seq(
+    "(?<!\\\\)\\\\n"  -> "\n",  // new line
+    "(?<!\\\\)\\\\r"  -> "\r",  // carriage return
+    "(?<!\\\\)\\\\t"  -> "\t",  // tab
+    "(?<!\\\\)\\\\b"  -> "\b",  // backspace
+    "(?<!\\\\)\\\\f"  -> "\f",  // form feed
+    "(?<!\\\\)\\\\'"  -> "'",   // single quote
+    "(?<!\\\\)\\\\\"" -> "\"",  // double quote
+    "\\\\\\\\"        -> "\\\\" // backslash (for regex characters)
+  ).map { case (regex, replacement) => Pattern.compile(regex) -> replacement }
+
   private def translateEscapes(input: String): String = {
-    // replace all escape sequences
-    input
-      .replaceAll("(?<!\\\\)\\\\n", "\n")  // new line
-      .replaceAll("(?<!\\\\)\\\\r", "\r")  // carriage return
-      .replaceAll("(?<!\\\\)\\\\t", "\t")  // tab
-      .replaceAll("(?<!\\\\)\\\\b", "\b")  // backspace
-      .replaceAll("(?<!\\\\)\\\\f", "\f")  // form feed
-      .replaceAll("(?<!\\\\)\\\\'", "'")   // single quote
-      .replaceAll("(?<!\\\\)\\\\\"", "\"") // double quote
-      .replaceAll("\\\\\\\\", "\\\\")      // backslash (for regex characters)
+    if (input.indexOf('\\') < 0) {
+      // every escape sequence starts with a backslash
+      input
+    } else {
+      escapeSequences.foldLeft(input) { case (result, (pattern, replacement)) =>
+        pattern.matcher(result).replaceAll(replacement)
+      }
+    }
   }
 }
