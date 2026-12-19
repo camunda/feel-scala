@@ -44,6 +44,12 @@ class InterpreterLiteralExpressionTest
 
   }
 
+  it should "support numbers in scientific notation" in {
+    evaluateExpression("12300 = 1.23e4") should returnResult(true)
+    evaluateExpression("12300 = 1.23e+4") should returnResult(true)
+    evaluateExpression("0.000123 = 1.23e-4") should returnResult(true)
+  }
+
   it should "be a string" in {
 
     evaluateExpression(""" "a" """) should returnResult("a")

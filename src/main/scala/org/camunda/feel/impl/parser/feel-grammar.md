@@ -101,7 +101,7 @@ end ) ;
 
 36. Boolean literal = "true" | "false" ;
 
-37. numeric literal = [ "-" ] , ( digits , [ ".", digits ] | "." , digits ) ;
+37. numeric literal = [ "-" ] , ( digits , [ ".", digits ] | "." , digits ) , [ ( "e" | "E" ) , [ "+" | "-" ] , digits ] ;
 
 38. digit = [0-9] ;
 
@@ -248,7 +248,7 @@ dateTimeLiteral = ( "date" / "time" / "date and time" / "duration" ) "(" stringL
 stringLiteral = '"' ( !('"' / verticalSpace) character )* '"'
 
 // 37
-numericLiteral = ( "-" )? ( ( digits ( "." digits )? ) / ( "." digits ) )
+numericLiteral = ( "-" )? ( ( digits ( "." digits )? ) / ( "." digits ) ) ( ( "e" / "E" ) ( "+" / "-" )? digits )?
 
 // 39
 digits = digit ( digit )*
