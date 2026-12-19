@@ -31,6 +31,13 @@ class ExpressionVariableExtractorTest extends AnyFlatSpec with Matchers with Eit
     parseResult.variableNames shouldBe empty
   }
 
+  it should "distinguish a variable from an exponent" in {
+    val parseResult = engine.parseExpression("e4 + 1E4 + .5e2")
+
+    parseResult.isSuccess should be(true)
+    parseResult.variableNames should be(Set("e4"))
+  }
+
   it should "contain the name of a single variable" in {
     val parseResult = engine.parseExpression("a")
 

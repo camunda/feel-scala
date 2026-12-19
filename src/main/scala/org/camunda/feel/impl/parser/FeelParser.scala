@@ -401,7 +401,8 @@ object FeelParser {
 
   private def number[_: P]: P[Exp] =
     P(
-      "-".? ~~ ((integral ~~ fractional.?) | fractional)
+      "-".? ~~ ((integral ~~ fractional.?) | fractional) ~~
+        (CharIn("eE") ~~ CharIn("+\\-").? ~~ digits).?
     ).!.map(number => ConstNumber(BigDecimal(number)))
 
   private def integral[_: P]: P[String] =
