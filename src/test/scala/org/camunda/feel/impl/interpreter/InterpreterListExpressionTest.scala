@@ -26,6 +26,7 @@ import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should
 import org.scalatest.matchers.should.Matchers
 
+import java.time.LocalDate
 import scala.collection.mutable.ListBuffer
 
 /** @author
@@ -218,6 +219,17 @@ class InterpreterListExpressionTest
 
     evaluateExpression("for x in n..1 return x * 2", Map("n" -> 3)) should returnResult(
       List(6, 4, 2)
+    )
+  }
+
+  it should "iterate over a date range in both directions" in {
+    val dates = List("1980-01-01", "1980-01-02", "1980-01-03").map(LocalDate.parse)
+
+    evaluateExpression("""for i in @"1980-01-01"..@"1980-01-03" return i""") should returnResult(
+      dates
+    )
+    evaluateExpression("""for i in @"1980-01-03"..@"1980-01-01" return i""") should returnResult(
+      dates.reverse
     )
   }
 
