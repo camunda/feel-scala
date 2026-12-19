@@ -34,7 +34,7 @@ import org.camunda.feel.{
   YearMonthDuration
 }
 
-import java.time.{Duration, Period}
+import java.time.{Duration, LocalDate, Period}
 import scala.reflect.ClassTag
 
 /** @author
@@ -232,18 +232,20 @@ class FeelInterpreter(private val valueMapper: ValueMapper) {
           )
         )
       case IterationContext(start, end)    =>
-        withNumbers(
-          eval(start),
-          eval(end),
-          (x, y) => {
-            val range = if (x < y) {
-              (x to y).by(1)
-            } else {
-              (x to y).by(-1)
-            }
-            ValList(range.map(ValNumber))
-          }
-        )
+        (eval(start), eval(end)) match {
+          case (ValDate(x), ValDate(y)) =>
+            val days = (x.toEpochDay to y.toEpochDay).by(if (x.isAfter(y)) -1 else 1)
+            ValList(days.map(day => ValDate(LocalDate.ofEpochDay(day))))
+          case (a, b)                   =>
+            withNumbers(
+              a,
+              b,
+              (x, y) => {
+                val range = (x to y).by(if (x < y) 1 else -1)
+                ValList(range.map(ValNumber))
+              }
+            )
+        }
 
       // functions
       case FunctionInvocation(name, params)                =>
