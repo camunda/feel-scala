@@ -362,6 +362,12 @@ class InterpreterDateTimeExpressionTest extends AnyFlatSpec with Matchers with F
     eval(""" date("2017-01-10") - duration("P1Y1M") """) should be(ValDate("2015-12-10"))
   }
 
+  it should "negate" in {
+
+    eval(""" -@"P1Y" """) should be(ValYearMonthDuration("-P1Y"))
+    eval(""" -@"-P1Y" """) should be(ValYearMonthDuration("P1Y"))
+  }
+
   it should "multiply by '3'" in {
 
     eval(""" duration("P1M") * 3 """) should be(ValYearMonthDuration("P3M"))
@@ -498,6 +504,12 @@ class InterpreterDateTimeExpressionTest extends AnyFlatSpec with Matchers with F
     eval(""" time("10:30:00") - duration("PT1H") """) should be(ValLocalTime("09:30:00"))
 
     eval(""" time("10:30:00+01:00") - duration("PT1H") """) should be(ValTime("09:30:00+01:00"))
+  }
+
+  it should "negate" in {
+
+    eval(""" -@"P1D" """) should be(ValDayTimeDuration("-P1D"))
+    eval(""" -@"-P1D" """) should be(ValDayTimeDuration("P1D"))
   }
 
   it should "multiply by '3'" in {

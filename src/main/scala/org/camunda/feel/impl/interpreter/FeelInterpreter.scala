@@ -118,7 +118,12 @@ class FeelInterpreter(private val valueMapper: ValueMapper) {
           )
         )
       case ArithmeticNegation(x) =>
-        withValOrNull(withNumber(eval(x), x => ValNumber(-x)))
+        eval(x) match {
+          case duration @ (_: ValDayTimeDuration | _: ValYearMonthDuration) =>
+            mulOp(duration, ValNumber(-1))
+          case value                                                        =>
+            withValOrNull(withNumber(value, x => ValNumber(-x)))
+        }
 
       // dual comparators
       case Equal(x, y)          => checkEquality(eval(x), eval(y))
