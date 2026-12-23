@@ -114,10 +114,18 @@ class InterpreterListExpressionTest
 
   it should "return true if the range satisfies the condition" in {
     evaluateExpression("some x in 1..5 satisfies x > 3") should returnResult(true)
+
+    evaluateExpression(
+      """ some x in @"1980-01-03"..@"1980-01-01" satisfies x = @"1980-01-01" """
+    ) should returnResult(true)
   }
 
   it should "return false if the range doesn't satisfy the condition" in {
     evaluateExpression("some x in 1..5 satisfies x > 10") should returnResult(false)
+
+    evaluateExpression(
+      """ some x in @"1980-01-03"..@"1980-01-01" satisfies x < @"1980-01-01" """
+    ) should returnResult(false)
   }
 
   it should "return null if the value is not a list" in {
@@ -163,10 +171,18 @@ class InterpreterListExpressionTest
 
   it should "return true if the range satisfies the condition" in {
     evaluateExpression("every x in 1..5 satisfies x < 10") should returnResult(true)
+
+    evaluateExpression(
+      """ every x in @"1980-01-03"..@"1980-01-01" satisfies x >= @"1980-01-01" """
+    ) should returnResult(true)
   }
 
   it should "return false if the range doesn't satisfy the condition" in {
     evaluateExpression("every x in 1..10 satisfies x < 5") should returnResult(false)
+
+    evaluateExpression(
+      """ every x in @"1980-01-03"..@"1980-01-01" satisfies x > @"1980-01-01" """
+    ) should returnResult(false)
   }
 
   it should "return null if the value is not a list" in {
@@ -230,6 +246,18 @@ class InterpreterListExpressionTest
     )
     evaluateExpression("""for i in @"1980-01-03"..@"1980-01-01" return i""") should returnResult(
       dates.reverse
+    )
+  }
+
+  it should "iterate over a date range with equal endpoints" in {
+    evaluateExpression("""for i in @"1980-01-01"..@"1980-01-01" return i""") should returnResult(
+      List(LocalDate.parse("1980-01-01"))
+    )
+  }
+
+  it should "iterate over a date range with a leap day" in {
+    evaluateExpression("""for i in @"2024-03-01"..@"2024-02-28" return i""") should returnResult(
+      List("2024-03-01", "2024-02-29", "2024-02-28").map(LocalDate.parse)
     )
   }
 
