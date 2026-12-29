@@ -784,17 +784,15 @@ class FeelInterpreter(private val valueMapper: ValueMapper) {
   private def filterList(list: Seq[Val], filter: Val => Val)(implicit
       context: EvalContext
   ): Val = {
-    val conditionNotFulfilled = ValString("_")
-
     val withBooleanFilter = (list: Seq[Val]) =>
-      mapEither[Val, Val](
+      mapEither[Val, Option[Val]](
         list,
         item =>
-          (filter(item) match {
-            case ValBoolean(true) => item
-            case _                => conditionNotFulfilled
-          }).toEither,
-        items => ValList(items.filterNot(_ == conditionNotFulfilled).toSeq)
+          filter(item) match {
+            case ValBoolean(true) => item.toEither.map(Some(_))
+            case _                => Right(None)
+          },
+        items => ValList(items.flatten)
       )
 
     // The filter function could return a boolean or a number. If it returns a number then we use
