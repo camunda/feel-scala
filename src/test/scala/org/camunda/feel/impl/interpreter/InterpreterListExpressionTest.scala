@@ -461,6 +461,12 @@ class InterpreterListExpressionTest
     ) should returnResult(1)
   }
 
+  it should "keep every item that fulfills the condition" in {
+    evaluateExpression(""" ["a","_","b"][item != "a"] """) should returnResult(List("_", "b"))
+    evaluateExpression(""" ["_","a","_"][true] """) should returnResult(List("_", "a", "_"))
+    evaluateExpression(""" ["a","_"][item = "a"] """) should returnResult(List("a"))
+  }
+
   it should "ignore items if the filter doesn't return a boolean or a number" in {
     evaluateExpression(""" [1,2,3,4]["not a valid filter"] """) should returnResult(List.empty)
     evaluateExpression("[1,2,3,4][if item < 3 then true else null]") should returnResult(List(1, 2))
