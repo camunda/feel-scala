@@ -232,20 +232,24 @@ class FeelInterpreter(private val valueMapper: ValueMapper) {
           )
         )
       case IterationContext(start, end)    =>
-        (eval(start), eval(end)) match {
-          case (ValDate(x), ValDate(y)) =>
-            val days = (x.toEpochDay to y.toEpochDay).by(if (x.isAfter(y)) -1 else 1)
-            ValList(days.map(day => ValDate(LocalDate.ofEpochDay(day))))
-          case (a, b)                   =>
-            withNumbers(
-              a,
-              b,
-              (x, y) => {
-                val range = (x to y).by(if (x < y) 1 else -1)
-                ValList(range.map(ValNumber))
+        withValues(
+          eval(start),
+          eval(end),
+          {
+            case (ValNumber(x), ValNumber(y)) =>
+              val range = if (x < y) {
+                (x to y).by(1)
+              } else {
+                (x to y).by(-1)
               }
-            )
-        }
+              ValList(range.map(ValNumber))
+            case (ValDate(x), ValDate(y))     =>
+              val days = (x.toEpochDay to y.toEpochDay).by(if (x.isAfter(y)) -1 else 1)
+              ValList(days.map(day => ValDate(LocalDate.ofEpochDay(day))))
+            case (x, y)                       =>
+              error(EvaluationFailureType.INVALID_TYPE, s"Can't iterate from '$x' to '$y'")
+          }
+        )
 
       // functions
       case FunctionInvocation(name, params)                =>

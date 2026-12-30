@@ -261,6 +261,24 @@ class InterpreterListExpressionTest
     )
   }
 
+  it should "return null if only one endpoint of the range is a date" in {
+    evaluateExpression(
+      """for i in @"1980-01-01"..@"1980-01-03T00:00:00" return i"""
+    ) should (returnNull() and reportFailure(
+      INVALID_TYPE,
+      "Can't iterate from '1980-01-01' to '1980-01-03T00:00:00'"
+    ))
+  }
+
+  it should "return null if the endpoints of the range are neither numbers nor dates" in {
+    evaluateExpression(
+      """for i in @"1980-01-03T00:00:00"..@"1980-01-01T00:00:00" return i"""
+    ) should (returnNull() and reportFailure(
+      INVALID_TYPE,
+      "Can't iterate from '1980-01-03T00:00:00' to '1980-01-01T00:00:00'"
+    ))
+  }
+
   it should "access the partial result" in {
     evaluateExpression(
       "for x in 1..5 return if (x = 1) then 1 else x + sum(partial)"

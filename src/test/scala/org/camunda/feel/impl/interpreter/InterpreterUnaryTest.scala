@@ -605,6 +605,11 @@ class InterpreterUnaryTest
     evaluateUnaryTests("odd(?)", 5) should returnResult(true)
     evaluateUnaryTests("abs(?) < 10", 5) should returnResult(true)
     evaluateUnaryTests("? > x", 5, Map("x" -> 3)) should returnResult(true)
+
+    evaluateUnaryTests(
+      """some x in @"2015-09-17"..? satisfies x = @"2015-09-18"""",
+      date("2015-09-18")
+    ) should returnResult(true)
   }
 
   it should "return false if it evaluates to false when the implicit value is assigned to the special variable '?'" in {
