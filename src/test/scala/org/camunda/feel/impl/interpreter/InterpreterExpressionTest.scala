@@ -366,6 +366,10 @@ class InterpreterExpressionTest
     evaluateExpression("? < 10") should failWith(
       """failed to evaluate expression '? < 10': No input value available. '?' can only be used inside an unary-test expression."""
     )
+
+    evaluateExpression("""for x in "a"..? return x""") should failWith(
+      """failed to evaluate expression 'for x in "a"..? return x': No input value available. '?' can only be used inside an unary-test expression."""
+    )
   }
 
   // FEEL-specific whitespace characters from the DMN specification
