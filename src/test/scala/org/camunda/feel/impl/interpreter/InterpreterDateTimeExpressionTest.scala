@@ -368,6 +368,30 @@ class InterpreterDateTimeExpressionTest extends AnyFlatSpec with Matchers with F
     eval(""" 3 * duration("P2Y") """) should be(ValYearMonthDuration("P6Y"))
   }
 
+  it should "multiply by a decimal number" in {
+
+    eval(""" duration("P1Y") * 0.5 """) should be(ValYearMonthDuration("P6M"))
+    eval(""" 1.5 * duration("P2M") """) should be(ValYearMonthDuration("P3M"))
+    eval(""" duration("P1Y") * -0.5 """) should be(ValYearMonthDuration("-P6M"))
+  }
+
+  it should "multiply by a large number" in {
+
+    eval(""" duration("P1Y") * 1000000000 """) should be(ValYearMonthDuration("P1000000000Y"))
+  }
+
+  it should "drop the decimal part of a month" in {
+
+    eval(""" duration("P1Y11M") * -2.5 """) should be(ValYearMonthDuration("-P4Y9M"))
+    eval(""" duration("P10Y11M") / 2.5 """) should be(ValYearMonthDuration("P4Y4M"))
+  }
+
+  it should "fail if the result is out of range" in {
+
+    an[ArithmeticException] should be thrownBy eval(""" duration("P1Y") * 3000000000 """)
+    an[ArithmeticException] should be thrownBy eval(""" duration("P1Y") / 0.0000000001 """)
+  }
+
   it should "divide by '4'" in {
 
     eval(""" duration("P1Y") / 2 """) should be(ValYearMonthDuration("P6M"))
@@ -506,9 +530,40 @@ class InterpreterDateTimeExpressionTest extends AnyFlatSpec with Matchers with F
     eval(""" 3 * duration("P1D") """) should be(ValDayTimeDuration("P3D"))
   }
 
+  it should "multiply by a decimal number" in {
+
+    eval(""" duration("PT1H") * 1.5 """) should be(ValDayTimeDuration("PT1H30M"))
+    eval(""" 0.5 * duration("PT1H") """) should be(ValDayTimeDuration("PT30M"))
+    eval(""" duration("PT1H") * -0.5 """) should be(ValDayTimeDuration("-PT30M"))
+    eval(""" duration("PT1S") * 0.25 """) should be(ValDayTimeDuration("PT0.25S"))
+  }
+
+  it should "multiply by a large number" in {
+
+    eval(""" duration("PT1S") * 5000000000 """) should be(ValDayTimeDuration("PT5000000000S"))
+  }
+
   it should "divide by '4'" in {
 
     eval(""" duration("P1D") / 4 """) should be(ValDayTimeDuration("PT6H"))
+  }
+
+  it should "round to nanoseconds" in {
+
+    eval(""" duration("PT1S") / 3 """) should be(ValDayTimeDuration("PT0.333333333S"))
+    eval(""" duration("-PT2S") / 3 """) should be(ValDayTimeDuration("-PT0.666666667S"))
+  }
+
+  it should "divide if the result is longer than 24 days" in {
+
+    eval(""" duration("P60D") / 2 """) should be(ValDayTimeDuration("P30D"))
+    eval(""" duration("P365D") / -5 """) should be(ValDayTimeDuration("-P73D"))
+    eval(""" duration("P200000D") / 1 """) should be(ValDayTimeDuration("P200000D"))
+  }
+
+  it should "fail if the result is out of range" in {
+
+    an[ArithmeticException] should be thrownBy eval(""" duration("P1D") * 1000000000000000 """)
   }
 
   it should "divide by duration" in {

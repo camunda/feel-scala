@@ -623,12 +623,14 @@ class FeelInterpreter(private val valueMapper: ValueMapper) {
       {
         case (ValNumber(x), ValNumber(y))            => ValNumber(x * y)
         case (ValNumber(x), ValYearMonthDuration(y)) =>
-          ValYearMonthDuration(y.multipliedBy(x.intValue).normalized)
-        case (ValNumber(x), ValDayTimeDuration(y))   => ValDayTimeDuration(y.multipliedBy(x.intValue))
+          ValYearMonthDuration(monthsToDuration(y.toTotalMonths * x))
+        case (ValNumber(x), ValDayTimeDuration(y))   =>
+          ValDayTimeDuration(secondsToDuration(toSeconds(y) * x))
 
         case (ValYearMonthDuration(x), ValNumber(y)) =>
-          ValYearMonthDuration(x.multipliedBy(y.intValue).normalized)
-        case (ValDayTimeDuration(x), ValNumber(y))   => ValDayTimeDuration(x.multipliedBy(y.intValue))
+          ValYearMonthDuration(monthsToDuration(x.toTotalMonths * y))
+        case (ValDayTimeDuration(x), ValNumber(y))   =>
+          ValDayTimeDuration(secondsToDuration(toSeconds(x) * y))
 
         case _ => error(EvaluationFailureType.INVALID_TYPE, s"Can't multiply '$x' by '$y'")
       }
@@ -642,18 +644,35 @@ class FeelInterpreter(private val valueMapper: ValueMapper) {
         case (ValNumber(x), ValNumber(y)) if (y != 0) => ValNumber(x / y)
 
         case (ValYearMonthDuration(x), ValNumber(y)) if (y != 0)               =>
-          ValYearMonthDuration(Period.ofMonths((x.toTotalMonths / y).intValue).normalized)
+          ValYearMonthDuration(monthsToDuration(x.toTotalMonths / y))
         case (ValYearMonthDuration(x), ValYearMonthDuration(y)) if (!y.isZero) =>
           ValNumber(x.toTotalMonths / y.toTotalMonths)
 
         case (ValDayTimeDuration(x), ValDayTimeDuration(y)) if (!y.isZero) =>
           ValNumber(x.toMillis / y.toMillis)
         case (ValDayTimeDuration(x), ValNumber(y)) if (y != 0)             =>
-          ValDayTimeDuration(Duration.ofMillis((x.toMillis / y).intValue))
+          ValDayTimeDuration(secondsToDuration(toSeconds(x) / y))
 
         case _ => error(EvaluationFailureType.INVALID_TYPE, s"Can't divide '$x' by '$y'")
       }
     )
+
+  // a years-months duration has no unit smaller than a month, so the decimal part is dropped
+  private def monthsToDuration(months: Number): YearMonthDuration = {
+    val (years, remainingMonths) = months.quot(1) /% 12
+
+    Period.of(years.toIntExact, remainingMonths.toIntExact, 0)
+  }
+
+  private def toSeconds(duration: DayTimeDuration): Number =
+    BigDecimal(duration.getSeconds) + BigDecimal(duration.getNano, 9)
+
+  private def secondsToDuration(seconds: Number): DayTimeDuration = {
+    val (wholeSeconds, fraction) = seconds /% 1
+    val nanos                    = (fraction * 1000000000).setScale(0, BigDecimal.RoundingMode.HALF_UP)
+
+    Duration.ofSeconds(wholeSeconds.toLongExact, nanos.toLongExact)
+  }
 
   private def unaryTestExpression(expression: Exp)(implicit context: EvalContext): Val = {
     withVal(
