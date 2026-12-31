@@ -72,11 +72,10 @@ case class ZonedTime(time: LocalTime, offset: ZoneOffset, zone: Option[ZoneId]) 
 
   def getZoneId: Option[String] = zone.map(_.getId)
 
-  def between(other: ZonedTime): Duration = {
-    val diff = (nanos - other.nanos).abs
-
-    Duration.ofNanos(diff)
-  }
+  /** Returns the duration from the other time to this time. It is negative if this time is before
+    * the other time.
+    */
+  def between(other: ZonedTime): Duration = Duration.ofNanos(nanos - other.nanos)
 
   def format: String = {
     val localTime = localTimeFormatter.format(time)

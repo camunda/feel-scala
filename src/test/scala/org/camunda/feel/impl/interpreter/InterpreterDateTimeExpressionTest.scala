@@ -38,6 +38,19 @@ class InterpreterDateTimeExpressionTest extends AnyFlatSpec with Matchers with F
     )
   }
 
+  it should "be negative if a later time with offset or zone is subtracted" in {
+
+    eval(""" time("08:00:00Z") - time("09:30:00Z") """) should be(ValDayTimeDuration("-PT1H30M"))
+
+    eval(""" time("10:00:00+02:00") - time("10:00:00+01:00") """) should be(
+      ValDayTimeDuration("-PT1H")
+    )
+
+    eval(""" time("10:10:10@Asia/Tokyo") - time("11:10:10@Asia/Tokyo") """) should be(
+      ValDayTimeDuration("-PT1H")
+    )
+  }
+
   it should "compare with '='" in {
 
     eval(""" time("10:00:00") = time("10:00:00") """) should be(ValBoolean(true))
