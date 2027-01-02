@@ -102,6 +102,50 @@ class InterpreterFunctionTest
     ) should returnResult(2)
   }
 
+  List(
+    "order",
+    "orY",
+    "or_1",
+    "original_price",
+    "android",
+    "andX",
+    "and2"
+  ).foreach { functionName =>
+    it should s"invoke a function if the name starts with a key-word ($functionName)" in {
+      val functions = Map(functionName -> evaluateFunction("function(x) x + 1"))
+
+      evaluateExpression(
+        expression = s"$functionName(1)",
+        functions = functions
+      ) should returnResult(2)
+
+      evaluateExpression(
+        expression = s"$functionName(x: 1)",
+        functions = functions
+      ) should returnResult(2)
+    }
+
+    it should s"invoke a function of a context if the name starts with a key-word ($functionName)" in {
+      evaluateExpression(
+        s"{$functionName: {f: function(x) x + 1}, result: $functionName.f(1)}.result"
+      ) should returnResult(2)
+
+      evaluateExpression(
+        s"{c: {$functionName: function(x) x + 1}, result: c.$functionName(1)}.result"
+      ) should returnResult(2)
+    }
+  }
+
+  it should "invoke a function in a disjunction if the name starts with a key-word" in {
+    evaluateExpression(
+      expression = "false or order(1) = 2 and android(1) = 2",
+      functions = Map(
+        "order"   -> evaluateFunction("function(x) x + 1"),
+        "android" -> evaluateFunction("function(x) x + 1")
+      )
+    ) should returnResult(true)
+  }
+
   it should "take an expression as parameter" in {
     evaluateExpression(
       expression = "f(2 + 3)",
