@@ -522,10 +522,10 @@ object FeelParser {
     }
 
   // List all built-in function names that contains a reserved word. These names are not allowed as
-  // regular function names.
+  // regular function names. But, a regular function name can start with one (e.g. `order`).
   private def functionNameWithReservedWord[_: P]: P[String] =
     P(
-      "and" | "or" | "date and time" | "years and months duration" | "get or else"
+      ("and" | "or" | "date and time" | "years and months duration" | "get or else") ~~ !namePart
     ).!
 
   private def functionParameters[_: P]: P[FunctionParameters] =
